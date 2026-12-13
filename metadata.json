@@ -1,0 +1,6 @@
+{
+  "name": "Signature Laundry",
+  "description": "Monthly laundry plans in Faridabad, counted by the piece, with doorstep pickup, wash and steam iron.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
