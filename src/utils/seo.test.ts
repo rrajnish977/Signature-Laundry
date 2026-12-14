@@ -60,4 +60,11 @@ test('buildJsonLdGraph outputs verified LocalBusiness, Service, OfferCatalog, an
 
   assert.equal(faq['@type'], 'FAQPage');
   assert.ok(Array.isArray(faq.mainEntity) && faq.mainEntity.length >= 6);
+
+  const subpage = SEO_LANDING_PAGES[0];
+  const subGraph = buildJsonLdGraph(subpage, `https://signaturelaundry.in${subpage.slug}`);
+  assert.equal(subGraph['@graph'].length, 4);
+  const breadcrumb = subGraph['@graph'][3] as Record<string, unknown>;
+  assert.equal(breadcrumb['@type'], 'BreadcrumbList');
+  assert.ok(Array.isArray(breadcrumb.itemListElement) && breadcrumb.itemListElement.length === 2);
 });

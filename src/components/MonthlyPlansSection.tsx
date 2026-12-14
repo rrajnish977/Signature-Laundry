@@ -6,6 +6,7 @@ import { calculatePlanRecommendation, type WeeklyLoadInput } from '../utils/laun
 interface MonthlyPlansSectionProps {
   selectedPlanId: PlanId;
   onSelectPlan: (planId: PlanId) => void;
+  onBookTrial: () => void;
 }
 
 const HOUSEHOLD_PRESETS: Array<{ label: string; load: WeeklyLoadInput }> = [
@@ -30,7 +31,11 @@ const LOAD_FIELDS: Array<{ key: keyof WeeklyLoadInput; label: string; hint: stri
   { key: 'otherEveryday', label: 'Shorts, leggings & other', hint: 'per week' },
 ];
 
-export function MonthlyPlansSection({ onSelectPlan }: MonthlyPlansSectionProps) {
+export function MonthlyPlansSection({
+  selectedPlanId,
+  onSelectPlan,
+  onBookTrial,
+}: MonthlyPlansSectionProps) {
   const [weeklyLoad, setWeeklyLoad] = useState<WeeklyLoadInput>(HOUSEHOLD_PRESETS[1].load);
   const [estimatorInteracted, setEstimatorInteracted] = useState(false);
 
@@ -76,6 +81,7 @@ export function MonthlyPlansSection({ onSelectPlan }: MonthlyPlansSectionProps) 
             const isHighlighted = estimatorInteracted
               ? recommendation.recommendedPlan.id === plan.id
               : Boolean(plan.recommended);
+            const isSelectedInBooking = selectedPlanId === plan.id;
 
             return (
               <article
@@ -90,6 +96,14 @@ export function MonthlyPlansSection({ onSelectPlan }: MonthlyPlansSectionProps) 
                     {estimatorInteracted && recommendation.recommendedPlan.id === plan.id ? (
                       <span className="text-xs font-medium text-[#7DD3E8] whitespace-nowrap">
                         Matches your estimate
+                      </span>
+                    ) : isSelectedInBooking ? (
+                      <span
+                        className={`text-xs font-medium whitespace-nowrap ${
+                          isHighlighted ? 'text-[#7DD3E8]' : 'text-[#0B7C90]'
+                        }`}
+                      >
+                        Selected plan
                       </span>
                     ) : plan.recommended && !estimatorInteracted ? (
                       <span className="text-xs font-medium text-[#7DD3E8] whitespace-nowrap">
@@ -177,8 +191,17 @@ export function MonthlyPlansSection({ onSelectPlan }: MonthlyPlansSectionProps) 
           })}
         </div>
 
-        {/* Plan Comparison & Eligibility Note */}
-        <p className="mt-5 text-xs sm:text-[13px] leading-relaxed text-[#3E5063] max-w-4xl">
+        {/* Plan Guarantees & Eligibility Note */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[13px] font-medium text-[#071422]">
+          <span>Separate-drum hygienic wash</span>
+          <span aria-hidden="true" className="text-[#8DA7BE]">·</span>
+          <span>Counted at your doorstep</span>
+          <span aria-hidden="true" className="text-[#8DA7BE]">·</span>
+          <span>48-hour delivery</span>
+          <span aria-hidden="true" className="text-[#8DA7BE]">·</span>
+          <span>Complimentary dry-clean perks on Signature 60 &amp; Household 100</span>
+        </div>
+        <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-[#3E5063] max-w-4xl">
           Each plan covers eligible everyday garments as defined in the garment-count guide. Bulky items, delicate garments and dry-clean-only items may be counted differently or charged separately. Effective per-garment figures are monthly plan averages, not standalone single-piece prices.
         </p>
 
@@ -362,7 +385,7 @@ export function MonthlyPlansSection({ onSelectPlan }: MonthlyPlansSectionProps) 
               </div>
               <button
                 type="button"
-                onClick={() => onSelectPlan('trial-10')}
+                onClick={onBookTrial}
                 className="inline-flex min-h-[46px] w-full lg:w-auto items-center justify-center rounded-md bg-[#071422] px-6 py-3 text-sm font-medium text-white whitespace-nowrap hover:bg-[#0A5EB0] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A5EB0]"
               >
                 {TRIAL_OFFER.ctaLabel}

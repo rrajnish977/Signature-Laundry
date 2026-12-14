@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
 import {
   SEO_LANDING_PAGES,
@@ -33,6 +33,10 @@ export function SeoLandingPage({
 }: SeoLandingPageProps) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const relatedPages = SEO_LANDING_PAGES.filter((item) => item.slug !== page.slug);
+
+  useEffect(() => {
+    setOpenFaqIndex(0);
+  }, [page.slug]);
 
   const whatsappDirectUrl = `${SITE_CONTACT.whatsappBaseUrl}?text=${encodeURIComponent(
     `Hi Signature Laundry, I am inquiring via ${page.navLabel}. Please confirm pickup slot availability in Faridabad.`

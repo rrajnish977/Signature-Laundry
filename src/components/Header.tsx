@@ -37,8 +37,11 @@ export function Header({ onBookPickup, onNavigateHome }: HeaderProps) {
       {/* Slim Non-Sticky Announcement Bar */}
       <div className="bg-[#05101C] text-white border-b border-white/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 sm:text-[13px]">
-          <p className="text-white/85 leading-snug tracking-[0.01em]">
-            Now serving Faridabad — monthly laundry plans, counted by the piece.
+          <p className="text-white/85 leading-snug tracking-[0.01em] truncate">
+            <span className="sm:hidden">Faridabad doorstep laundry · 48-hr delivery</span>
+            <span className="hidden sm:inline">
+              Now serving Faridabad — monthly laundry plans, counted by the piece.
+            </span>
           </p>
           <a
             href="#plans"

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ExternalLink, ShieldCheck, X } from 'lucide-react';
 import { SEO_LANDING_PAGES, type SeoPageSlug } from '../data/seoPages';
 import { DRY_CLEANING_ITEMS, SITE_CONTACT } from '../data/siteContent';
 import { buildDryCleaningQuoteMessage, buildDryCleaningQuoteUrl } from '../utils/laundry';
+import type { SchemaValidationReport } from '../utils/schemaValidator';
 import { BrandMark } from './BrandMark';
 
 export type LegalDocType = 'terms' | 'privacy' | null;
@@ -11,12 +12,16 @@ interface FooterProps {
   onOpenLegal: (doc: Exclude<LegalDocType, null>) => void;
   onNavigateHome: (sectionHash?: string) => void;
   onNavigateSeoPage: (slug: SeoPageSlug) => void;
+  schemaReport: SchemaValidationReport | null;
+  onOpenSchemaValidator: () => void;
 }
 
 export function FinalCtaAndFooter({
   onOpenLegal,
   onNavigateHome,
   onNavigateSeoPage,
+  schemaReport,
+  onOpenSchemaValidator,
 }: FooterProps) {
   return (
     <>
@@ -202,7 +207,42 @@ export function FinalCtaAndFooter({
             <p>
               © {new Date().getFullYear()} {SITE_CONTACT.brandName} · Tigaon Road, Neharpar, Faridabad {SITE_CONTACT.pinCode}.
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              {schemaReport && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenSchemaValidator}
+                    data-testid="schema-status-indicator"
+                    aria-label={`Inspect JSON-LD Schema markup (${schemaReport.passedCount} of ${schemaReport.totalChecks} checks passed)`}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
+                      schemaReport.status === 'valid'
+                        ? 'border-[#0E7A5F]/25 bg-[#F2FBF8] text-[#0B5E49] hover:border-[#0E7A5F]/50 hover:bg-[#E6F7F1]'
+                        : schemaReport.status === 'warning'
+                          ? 'border-[#D97706]/35 bg-[#FFFBEB] text-[#92400E] hover:bg-[#FEF3C7]'
+                          : 'border-[#DC2626]/35 bg-[#FEF2F2] text-[#991B1B] hover:bg-[#FEE2E2]'
+                    }`}
+                  >
+                    {schemaReport.status === 'valid' ? (
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#0E7A5F]" aria-hidden="true" />
+                    ) : schemaReport.status === 'warning' ? (
+                      <AlertTriangle className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle className="h-3.5 w-3.5 text-[#DC2626]" aria-hidden="true" />
+                    )}
+                    <span className="tabular-nums">
+                      {schemaReport.status === 'valid'
+                        ? `Schema Verified · ${schemaReport.passedCount}/${schemaReport.totalChecks}`
+                        : schemaReport.status === 'warning'
+                          ? `Schema Warnings · ${schemaReport.passedCount}/${schemaReport.totalChecks}`
+                          : `Schema Errors · ${schemaReport.errorCount}`}
+                    </span>
+                  </button>
+                  <span aria-hidden="true" className="hidden sm:inline">
+                    ·
+                  </span>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => onOpenLegal('terms')}

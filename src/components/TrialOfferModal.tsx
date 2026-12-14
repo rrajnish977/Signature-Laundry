@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
 import { PICKUP_SLOTS, SITE_CONTACT, type PickupSlot } from '../data/siteContent';
 import {
@@ -8,6 +8,7 @@ import {
   type BookingFormValues,
   type BookingValidationErrors,
 } from '../utils/laundry';
+import { WhatsAppMessagePreviewCard } from './WhatsAppMessagePreviewCard';
 
 interface TrialOfferModalProps {
   open: boolean;
@@ -30,20 +31,31 @@ export function TrialOfferModal({
   onClose,
   onSyncDraft,
 }: TrialOfferModalProps) {
+  const normalizeTrialSlot = (slot: PickupSlot): PickupSlot =>
+    PICKUP_SLOTS.some((item) => item.id === slot) ? slot : 'Morning';
+
   const [formValues, setFormValues] = useState<BookingFormValues>({
     ...initialValues,
     planId: 'trial-10',
+    slot: normalizeTrialSlot(initialValues.slot),
   });
   const [errors, setErrors] = useState<BookingValidationErrors>({});
   const [submitted, setSubmitted] = useState<BookingFormValues | null>(null);
   const [copied, setCopied] = useState(false);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
-      setFormValues({ ...initialValues, planId: 'trial-10' });
+    if (open && !wasOpenRef.current) {
+      setFormValues({
+        ...initialValues,
+        planId: 'trial-10',
+        slot: normalizeTrialSlot(initialValues.slot),
+      });
       setErrors({});
       setSubmitted(null);
+      setCopied(false);
     }
+    wasOpenRef.current = open;
   }, [open, initialValues]);
 
   useEffect(() => {
@@ -93,11 +105,10 @@ export function TrialOfferModal({
   };
 
   const confirmedUrl = submitted ? buildWhatsAppBookingUrl(submitted) : '';
-  const confirmedMessage = submitted ? buildWhatsAppBookingMessage(submitted) : '';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#061220]/65 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#061220]/72 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="trial-offer-modal-title"
@@ -106,7 +117,7 @@ export function TrialOfferModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-xl border border-[#D8E2EC] bg-[#FCFDFF] shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-lg lg:max-w-[840px] rounded-xl border border-[#D8E2EC] bg-[#FCFDFF] shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="bg-[#061220] text-white px-6 py-5 rounded-t-xl flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-[#8CE0F3]">
@@ -141,9 +152,12 @@ export function TrialOfferModal({
                   Tap below to send your prefilled ₹399 Trial request to {SITE_CONTACT.phoneDisplay} on WhatsApp.
                 </p>
               </div>
-              <pre className="whitespace-pre-wrap rounded-lg border border-[#D8E2EC] bg-[#F3F6FA] p-3.5 font-sans text-xs leading-relaxed text-[#071422]">
-                {confirmedMessage}
-              </pre>
+              <WhatsAppMessagePreviewCard
+                values={submitted}
+                defaultExpanded={true}
+                collapsible={false}
+                testId="trial-modal-confirmation-preview"
+              />
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={confirmedUrl}
@@ -166,7 +180,8 @@ export function TrialOfferModal({
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4 lg:col-span-7">
               <div>
                 <p className="text-xs font-medium text-[#5F7286]">Quick society select (Neharpar)</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -191,12 +206,23 @@ export function TrialOfferModal({
                   <input
                     id="trial-name"
                     type="text"
+                    autoComplete="name"
                     value={formValues.name}
                     onChange={(e) => updateField('name', e.target.value)}
                     placeholder="Full name"
-                    className="mt-1 w-full min-h-[42px] rounded-md border border-[#C6D5E3] bg-white px-3 py-2 text-sm text-[#071422] focus:border-[#0A5EB0] focus:outline-none"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'trial-name-error' : undefined}
+                    className={`mt-1 w-full min-h-[44px] rounded-md border bg-white px-3 py-2 text-sm text-[#071422] focus:outline-none focus:ring-2 ${
+                      errors.name
+                        ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
+                        : 'border-[#C6D5E3] focus:border-[#0A5EB0] focus:ring-[#0A5EB0]/15'
+                    }`}
                   />
-                  {errors.name && <p className="mt-1 text-xs text-red-700">{errors.name}</p>}
+                  {errors.name && (
+                    <p id="trial-name-error" className="mt-1 text-xs font-medium text-red-700">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="trial-mobile" className="block text-xs font-semibold text-[#071422]">
@@ -205,12 +231,23 @@ export function TrialOfferModal({
                   <input
                     id="trial-mobile"
                     type="tel"
+                    autoComplete="tel"
                     value={formValues.mobile}
                     onChange={(e) => updateField('mobile', e.target.value)}
                     placeholder="10-digit WhatsApp number"
-                    className="mt-1 w-full min-h-[42px] rounded-md border border-[#C6D5E3] bg-white px-3 py-2 text-sm text-[#071422] tabular-nums focus:border-[#0A5EB0] focus:outline-none"
+                    aria-invalid={Boolean(errors.mobile)}
+                    aria-describedby={errors.mobile ? 'trial-mobile-error' : undefined}
+                    className={`mt-1 w-full min-h-[44px] rounded-md border bg-white px-3 py-2 text-sm text-[#071422] tabular-nums focus:outline-none focus:ring-2 ${
+                      errors.mobile
+                        ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
+                        : 'border-[#C6D5E3] focus:border-[#0A5EB0] focus:ring-[#0A5EB0]/15'
+                    }`}
                   />
-                  {errors.mobile && <p className="mt-1 text-xs text-red-700">{errors.mobile}</p>}
+                  {errors.mobile && (
+                    <p id="trial-mobile-error" className="mt-1 text-xs font-medium text-red-700">
+                      {errors.mobile}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -221,12 +258,23 @@ export function TrialOfferModal({
                 <input
                   id="trial-address"
                   type="text"
+                  autoComplete="street-address"
                   value={formValues.address}
                   onChange={(e) => updateField('address', e.target.value)}
-                  placeholder="e.g. Tower B-402, Park Grandeura, Sector 82"
-                  className="mt-1 w-full min-h-[42px] rounded-md border border-[#C6D5E3] bg-white px-3 py-2 text-sm text-[#071422] focus:border-[#0A5EB0] focus:outline-none"
+                  placeholder="Tower/Flat, Society & Sector (Faridabad)"
+                  aria-invalid={Boolean(errors.address)}
+                  aria-describedby={errors.address ? 'trial-address-error' : undefined}
+                  className={`mt-1 w-full min-h-[44px] rounded-md border bg-white px-3 py-2 text-sm text-[#071422] focus:outline-none focus:ring-2 ${
+                    errors.address
+                      ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
+                      : 'border-[#C6D5E3] focus:border-[#0A5EB0] focus:ring-[#0A5EB0]/15'
+                  }`}
                 />
-                {errors.address && <p className="mt-1 text-xs text-red-700">{errors.address}</p>}
+                {errors.address && (
+                  <p id="trial-address-error" className="mt-1 text-xs font-medium text-red-700">
+                    {errors.address}
+                  </p>
+                )}
               </div>
 
               <fieldset>
@@ -240,14 +288,17 @@ export function TrialOfferModal({
                         type="button"
                         onClick={() => updateField('slot', slot.id as PickupSlot)}
                         aria-pressed={active}
-                        className={`rounded-md border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        className={`min-h-[48px] rounded-md border px-2 sm:px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                           active
                             ? 'border-[#0A5EB0] bg-[#E8F0F8] text-[#071422] font-semibold'
-                            : 'border-[#C6D5E3] bg-white text-[#3A4D61]'
+                            : 'border-[#C6D5E3] bg-white text-[#3A4D61] hover:bg-[#F3F6FA]'
                         }`}
                       >
                         <span className="block">{slot.label}</span>
-                        <span className="block text-[10.5px] text-[#5F7286] tabular-nums">
+                        <span className="block text-[10.5px] text-[#5F7286] tabular-nums whitespace-nowrap sm:hidden">
+                          {slot.shortWindowHint}
+                        </span>
+                        <span className="hidden sm:block text-[10.5px] text-[#5F7286] tabular-nums whitespace-nowrap">
                           {slot.windowHint}
                         </span>
                       </button>
@@ -256,6 +307,15 @@ export function TrialOfferModal({
                 </div>
               </fieldset>
 
+              <div className="lg:hidden">
+                <WhatsAppMessagePreviewCard
+                  values={formValues}
+                  defaultExpanded={false}
+                  collapsible={true}
+                  testId="trial-modal-live-preview"
+                />
+              </div>
+
               <button
                 type="submit"
                 aria-label="Book 10-Garment Trial for ₹399 on WhatsApp"
@@ -263,7 +323,26 @@ export function TrialOfferModal({
               >
                 Book 10 Clothes @ ₹399 on WhatsApp
               </button>
-            </form>
+              </form>
+
+              <aside className="hidden lg:block lg:col-span-5 lg:border-l lg:border-[#E2EAF2] lg:pl-6 space-y-2.5">
+                <div>
+                  <p className="text-xs font-semibold text-[#0B7C90]">Live trial summary</p>
+                  <p className="mt-0.5 text-[11.5px] text-[#5F7286] leading-relaxed">
+                    Preview the exact WhatsApp message before tapping send.
+                  </p>
+                </div>
+                <WhatsAppMessagePreviewCard
+                  values={formValues}
+                  defaultExpanded={true}
+                  collapsible={false}
+                  testId="trial-modal-desktop-preview"
+                />
+                <p className="text-[11px] text-[#5F7286] leading-relaxed">
+                  Nothing is sent automatically. You review and tap send inside WhatsApp whenever you&apos;re ready.
+                </p>
+              </aside>
+            </div>
           )}
         </div>
       </div>

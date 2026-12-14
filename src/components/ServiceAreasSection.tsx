@@ -132,6 +132,19 @@ export function ServiceAreasSection({
                       >
                         Book pickup for {result.query}
                       </button>
+                      {result.matchedGuideSlug && (
+                        <a
+                          href={result.matchedGuideSlug}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigateSeoPage(result.matchedGuideSlug!);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#0A5EB0] underline underline-offset-4 hover:text-[#084B8E]"
+                        >
+                          <span>View {result.matchedGuideLabel}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
                   )}
 

@@ -1,6 +1,23 @@
 export type PlanId = 'trial-10' | 'smart-30' | 'signature-60' | 'household-100';
 
-export type PickupSlot = 'Morning' | 'Afternoon' | 'Evening';
+export type PickupSlot =
+  | '8–10 AM'
+  | '10–12 PM'
+  | '12–2 PM'
+  | '2–4 PM'
+  | '4–6 PM'
+  | '6–8 PM'
+  | 'Morning'
+  | 'Afternoon'
+  | 'Evening';
+
+export type TwoHourPickupSlot =
+  | '8–10 AM'
+  | '10–12 PM'
+  | '12–2 PM'
+  | '2–4 PM'
+  | '4–6 PM'
+  | '6–8 PM';
 
 export interface MonthlyPlan {
   id: Exclude<PlanId, 'trial-10'>;
@@ -34,6 +51,7 @@ export const SITE_CONTACT = {
   brandName: 'Signature Laundry',
   tagline: 'Monthly laundry plans, counted by the piece.',
   phoneDisplay: '+91 79827 28745',
+  phoneHref: 'tel:+917982728745',
   whatsappDigits: '917982728745',
   whatsappBaseUrl: 'https://wa.me/917982728745',
   email: 'support@signaturelaundry.in',
@@ -134,10 +152,70 @@ export const BOOKING_PLAN_OPTIONS: Array<{ id: PlanId; label: string; shortLabel
   { id: 'household-100', label: 'Household 100 — ₹4,499 / month', shortLabel: 'Household 100 (₹4,499/mo)' },
 ];
 
-export const PICKUP_SLOTS: Array<{ id: PickupSlot; label: string; windowHint: string }> = [
-  { id: 'Morning', label: 'Morning', windowHint: '9:00 AM – 12:30 PM' },
-  { id: 'Afternoon', label: 'Afternoon', windowHint: '1:00 PM – 4:30 PM' },
-  { id: 'Evening', label: 'Evening', windowHint: '5:00 PM – 8:00 PM' },
+export interface BookingPlanCardMeta {
+  id: PlanId;
+  name: string;
+  priceDisplay: string;
+  subtitle: string;
+  perkNote: string;
+  tag?: string;
+}
+
+export const BOOKING_PLAN_CARDS: BookingPlanCardMeta[] = [
+  {
+    id: 'trial-10',
+    name: '10-Garment Trial',
+    priceDisplay: '₹399',
+    subtitle: '10 clothes · First-time tryout',
+    perkNote: '₹200 off Month 1 if you upgrade within 24 hrs',
+    tag: 'First Order',
+  },
+  {
+    id: 'smart-30',
+    name: 'Smart 30',
+    priceDisplay: '₹1,599 / mo',
+    subtitle: '30 clothes · 2 pickups / mo',
+    perkNote: 'Ideal for individuals · 48-hr delivery',
+  },
+  {
+    id: 'signature-60',
+    name: 'Signature 60',
+    priceDisplay: '₹2,999 / mo',
+    subtitle: '60 clothes · 4 pickups / mo',
+    perkNote: 'Includes 2 free blazers or 1 blanket dry-clean',
+    tag: 'Most Popular',
+  },
+  {
+    id: 'household-100',
+    name: 'Household 100',
+    priceDisplay: '₹4,499 / mo',
+    subtitle: '100 clothes · 6 pickups / mo',
+    perkNote: 'Includes 2 free blankets dry-clean',
+  },
+];
+
+export const BOOKING_TIME_SLOTS: Array<{
+  id: TwoHourPickupSlot;
+  label: string;
+  period: 'morning' | 'midday' | 'evening';
+}> = [
+  { id: '8–10 AM', label: '8–10 AM', period: 'morning' },
+  { id: '10–12 PM', label: '10–12 PM', period: 'morning' },
+  { id: '12–2 PM', label: '12–2 PM', period: 'midday' },
+  { id: '2–4 PM', label: '2–4 PM', period: 'midday' },
+  { id: '4–6 PM', label: '4–6 PM', period: 'evening' },
+  { id: '6–8 PM', label: '6–8 PM', period: 'evening' },
+];
+
+export const PICKUP_SLOTS: Array<{
+  id: 'Morning' | 'Afternoon' | 'Evening';
+  label: string;
+  windowHint: string;
+  shortWindowHint: string;
+}> = [
+  { id: 'Morning', label: 'Morning', windowHint: '9:00 AM – 12:30 PM', shortWindowHint: '9 AM – 12:30' },
+  { id: 'Afternoon', label: 'Afternoon', windowHint: '1:00 PM – 4:30 PM', shortWindowHint: '1 – 4:30 PM' },
+  { id: 'Evening', label: 'Evening', windowHint: '5:00 PM – 8:00 PM', shortWindowHint: '5 – 8 PM' },
 ];
 
 export const HOW_IT_WORKS_STEPS = [
@@ -154,12 +232,12 @@ export const HOW_IT_WORKS_STEPS = [
   {
     number: '03',
     title: 'Count and process',
-    description: 'Your garments are counted at pickup. The confirmed count is shared with you before the order is processed.',
+    description: 'Your garments are counted at pickup. The confirmed count is shared with you before separate-drum processing.',
   },
   {
     number: '04',
-    title: 'Get your clothes back',
-    description: 'We return your cleaned and steam-ironed garments at the confirmed delivery time.',
+    title: 'Get your clothes back in 48 hours',
+    description: 'We return your separately washed, crisp steam-ironed garments to your doorstep within 48 hours.',
   },
 ] as const;
 
@@ -265,7 +343,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'delivery-time',
     question: 'When will my clothes be delivered?',
     answer:
-      'We confirm the expected delivery time when your pickup is scheduled, so you know when to expect your clothes back before your order is processed.',
+      'Standard turnaround is 48 hours from doorstep pickup, with your exact delivery window confirmed on WhatsApp when your pickup slot is scheduled.',
   },
   {
     id: 'pause-cancel',

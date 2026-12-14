@@ -1,5 +1,11 @@
 import { SEO_LANDING_PAGES, type SeoLandingPageConfig } from '../data/seoPages';
-import { FAQ_ITEMS, MONTHLY_PLANS, SITE_CONTACT, TRIAL_OFFER } from '../data/siteContent';
+import {
+  FAQ_ITEMS,
+  MONTHLY_PLANS,
+  SITE_CONTACT,
+  SITE_IMAGES,
+  TRIAL_OFFER,
+} from '../data/siteContent';
 
 export const HOME_SEO_META = {
   title: 'Signature Laundry Faridabad | 60 Clothes @ ₹2,999/Mo • 48-Hr Doorstep Delivery',
@@ -195,9 +201,32 @@ export function buildJsonLdGraph(activePage: SeoLandingPageConfig | null, canoni
     })),
   };
 
+  const graphNodes: Record<string, unknown>[] = [localBusinessNode, serviceNode, faqNode];
+
+  if (activePage) {
+    graphNodes.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: SITE_CONTACT.brandName,
+          item: `${origin}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: activePage.navLabel,
+          item: canonicalUrl,
+        },
+      ],
+    });
+  }
+
   return {
     '@context': 'https://schema.org',
-    '@graph': [localBusinessNode, serviceNode, faqNode],
+    '@graph': graphNodes,
   };
 }
 
@@ -223,12 +252,15 @@ export function syncDocumentSeo(activePage: SeoLandingPageConfig | null): void {
     el.setAttribute('content', content);
   };
 
+  const socialImageUrl = `${window.location.origin}${SITE_IMAGES.heroAtelier}`;
   upsertMeta('meta[name="description"]', 'name', 'description', description);
   upsertMeta('meta[property="og:title"]', 'property', 'og:title', title);
   upsertMeta('meta[property="og:description"]', 'property', 'og:description', description);
   upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  upsertMeta('meta[property="og:image"]', 'property', 'og:image', socialImageUrl);
   upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
   upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+  upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', socialImageUrl);
 
   let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonicalLink) {
