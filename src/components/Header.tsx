@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { DIRECT_WHATSAPP_URL } from "../utils/whatsappBooking";
+import BrandMark from "./BrandMark";
 
 interface HeaderProps {
   onBookClick: () => void;
@@ -26,9 +27,10 @@ export default function Header({ onBookClick }: HeaderProps) {
       <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href="#"
-          className="inline-flex min-h-[44px] items-center text-base font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded"
+          className="inline-flex min-h-[44px] items-center gap-2.5 text-base font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded"
         >
-          Signature Laundry
+          <BrandMark />
+          <span>Signature Laundry</span>
         </a>
 
         <nav

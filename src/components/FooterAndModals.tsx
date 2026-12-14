@@ -1,12 +1,17 @@
+import BrandMark from "./BrandMark";
+
 export default function FooterAndModals() {
   return (
     <footer className="bg-slate-950 text-slate-300 border-t border-white/10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-24 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           <div className="space-y-3">
-            <p className="text-lg font-bold text-white tracking-tight">
-              Signature Laundry
-            </p>
+            <div className="flex items-center gap-2.5">
+              <BrandMark size="sm" />
+              <p className="text-lg font-bold text-white tracking-tight">
+                Signature Laundry
+              </p>
+            </div>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               Garment-count laundry subscriptions, steam pressing, and specialty
               care with 48-hour doorstep pickup and delivery in Faridabad.
