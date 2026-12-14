@@ -53,14 +53,6 @@ export default function FooterAndModals() {
                   Garment Count &amp; 48h FAQs
                 </a>
               </li>
-              <li>
-                <a
-                  href="#schema-inspector"
-                  className="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-white transition"
-                >
-                  Schema &amp; JSON-LD Inspector
-                </a>
-              </li>
             </ul>
           </div>
 

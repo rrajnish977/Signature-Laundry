@@ -2,10 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   WHATSAPP_NUMBER,
+  ZERO_TYPING_AREA_CHIPS,
   buildDirectOfferWhatsAppMessage,
   buildDirectOfferWhatsAppUrl,
   buildPickupWhatsAppMessage,
   buildPickupWhatsAppUrl,
+  buildZeroTypingWhatsAppMessage,
+  buildZeroTypingWhatsAppUrl,
+  resolveAreaChipFromLabel,
   validatePickupBookingInputs,
 } from "./whatsappBooking";
 
@@ -88,4 +92,62 @@ test("buildPickupWhatsAppMessage and URL handle full booking and 1-tap quick ski
   });
   assert.doesNotMatch(quickMsg, /Name:/);
   assert.match(quickMsg, /To be shared on WhatsApp/);
+});
+
+test("buildZeroTypingWhatsAppMessage formats 3-tap selections with and without optional society", () => {
+  const withoutSociety = buildZeroTypingWhatsAppMessage({
+    selectedOffer: {
+      planName: "60-Cloth Monthly Pass",
+      priceLabel: "₹2,999",
+      garmentCount: "60 garments / mo",
+    },
+    pickupDay: "Today",
+    timeSlot: "Evening (5:30–8:30 PM)",
+    area: ZERO_TYPING_AREA_CHIPS[1],
+  });
+
+  assert.equal(
+    withoutSociety,
+    [
+      "Hi Signature Laundry, I want to book a pickup in Faridabad:",
+      "• Plan: 60-Cloth Monthly Pass (₹2,999)",
+      "• Pickup: Today, Evening (5:30–8:30 PM)",
+      "• Area: Central Faridabad (Sec 14–21C)",
+    ].join("\n")
+  );
+
+  const withSocietyUrl = buildZeroTypingWhatsAppUrl({
+    selectedOffer: {
+      planName: "10-Cloth Trial",
+      priceLabel: "₹399",
+      garmentCount: "10 garments",
+    },
+    pickupDay: "Tomorrow",
+    timeSlot: "Morning (8:30–11 AM)",
+    area: ZERO_TYPING_AREA_CHIPS[0],
+    society: "  Sector 86, Park Grandeura  ",
+  });
+
+  assert.ok(withSocietyUrl.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`));
+  const decoded = decodeURIComponent(withSocietyUrl.split("?text=")[1]);
+  assert.match(
+    decoded,
+    /• Area: Sector 86, Park Grandeura, Greater Faridabad \(Sec 75–89\)/
+  );
+});
+
+test("resolveAreaChipFromLabel maps Faridabad coverage zones to area chips", () => {
+  assert.equal(
+    resolveAreaChipFromLabel("Greater Faridabad (Neharpar)"),
+    "Greater Faridabad (Sec 75–89)"
+  );
+  assert.equal(
+    resolveAreaChipFromLabel("Central & Established Faridabad"),
+    "Central Faridabad (Sec 14–21C)"
+  );
+  assert.equal(
+    resolveAreaChipFromLabel("Surajkund & North Faridabad Belt"),
+    "South / NIT / Surajkund"
+  );
+  assert.equal(resolveAreaChipFromLabel("Faridabad Doorstep Pickup"), null);
 });

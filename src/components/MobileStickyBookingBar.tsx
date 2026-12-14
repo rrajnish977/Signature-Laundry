@@ -1,46 +1,34 @@
-import { MessageCircle } from "lucide-react";
-import type { BookingSelection } from "../App";
-import { buildDirectOfferWhatsAppUrl } from "../utils/whatsappBooking";
+import { DIRECT_WHATSAPP_URL } from "../utils/whatsappBooking";
 
 interface MobileStickyBookingBarProps {
-  selectedOffer: BookingSelection;
+  onBookTrial: () => void;
 }
 
 export default function MobileStickyBookingBar({
-  selectedOffer,
+  onBookTrial,
 }: MobileStickyBookingBarProps) {
-  const directWhatsAppUrl = buildDirectOfferWhatsAppUrl(selectedOffer);
-
   return (
     <div
       data-testid="mobile-sticky-whatsapp-bar"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-3.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-medium text-slate-500 truncate">
-            48h Faridabad Pickup
-          </p>
-          <p
-            data-testid="mobile-sticky-offer"
-            className="flex items-baseline gap-1.5 text-sm font-bold text-slate-950 tabular-nums"
-          >
-            <span className="truncate">{selectedOffer.planName}</span>
-            <span className="shrink-0 text-blue-700">
-              {selectedOffer.priceLabel}
-            </span>
-          </p>
-        </div>
-
+      <div className="mx-auto flex max-w-md items-center gap-2.5">
+        <button
+          type="button"
+          onClick={onBookTrial}
+          data-testid="mobile-sticky-trial-cta"
+          className="flex-1 min-h-[44px] rounded-xl bg-blue-700 px-3.5 py-2.5 text-xs font-semibold text-white whitespace-nowrap transition hover:bg-blue-800 active:scale-[0.98] touch-manipulation tabular-nums cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
+        >
+          Book Trial · ₹399
+        </button>
         <a
-          href={directWhatsAppUrl}
+          href={DIRECT_WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
           data-testid="mobile-sticky-whatsapp-cta"
-          className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white whitespace-nowrap shadow-xs transition hover:bg-blue-800 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 whitespace-nowrap transition hover:bg-slate-50 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
         >
-          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>1-Tap WhatsApp</span>
+          WhatsApp
         </a>
       </div>
     </div>

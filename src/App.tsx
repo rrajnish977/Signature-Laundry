@@ -80,7 +80,7 @@ export function App() {
           onBookSpecialty={(serviceLabel) =>
             handleSelectOffer({
               planName: serviceLabel,
-              priceLabel: "Custom / Per-Piece",
+              priceLabel: "Per-Piece",
             })
           }
         />
@@ -105,7 +105,15 @@ export function App() {
       </main>
 
       <FooterAndModals />
-      <MobileStickyBookingBar selectedOffer={selectedOffer} />
+      <MobileStickyBookingBar
+        onBookTrial={() =>
+          handleSelectOffer({
+            planName: "10-Cloth Trial",
+            priceLabel: "₹399",
+            garmentCount: "10 garments",
+          })
+        }
+      />
     </div>
   );
 }

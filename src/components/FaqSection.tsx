@@ -1,5 +1,4 @@
 import { useState } from "react";
-import SchemaInspectorBox from "./SchemaInspectorBox";
 
 interface FaqItem {
   question: string;
@@ -40,10 +39,10 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="bg-white py-14 sm:py-24 lg:py-28 border-t border-slate-200/70 scroll-mt-16 sm:scroll-mt-20"
+      className="bg-white py-16 sm:py-24 lg:py-28 border-t border-slate-200/70 scroll-mt-16 sm:scroll-mt-20"
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl space-y-3">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
             Frequently Asked Questions
           </p>
@@ -71,7 +70,7 @@ export default function FaqSection() {
                   </span>
                 </button>
                 {isOpen && (
-                  <p className="pb-5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+                  <p className="pb-5 text-sm sm:text-base text-slate-600 leading-relaxed">
                     {item.answer}
                   </p>
                 )}
@@ -79,8 +78,6 @@ export default function FaqSection() {
             );
           })}
         </div>
-
-        <SchemaInspectorBox />
       </div>
     </section>
   );

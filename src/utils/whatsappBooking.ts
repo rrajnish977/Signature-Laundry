@@ -91,6 +91,75 @@ export function buildPickupWhatsAppMessage(
   return lines.join("\n");
 }
 
+export const DIRECT_WHATSAPP_URL =
+  `https://wa.me/${WHATSAPP_NUMBER}?text=` +
+  encodeURIComponent(
+    "Hi Signature Laundry, I'd like to book a doorstep pickup in Faridabad (48-hour turnaround)."
+  );
+
+export const ZERO_TYPING_AREA_CHIPS = [
+  "Greater Faridabad (Sec 75–89)",
+  "Central Faridabad (Sec 14–21C)",
+  "South / NIT / Surajkund",
+  "Other Faridabad Sector",
+] as const;
+
+export type ZeroTypingAreaChip = (typeof ZERO_TYPING_AREA_CHIPS)[number];
+
+export interface ZeroTypingBookingPayload {
+  selectedOffer: OfferPayload;
+  pickupDay: string;
+  timeSlot: string;
+  area: string;
+  society?: string;
+}
+
+/**
+ * Maps a service area cluster label to the matching zero-typing area chip.
+ */
+export function resolveAreaChipFromLabel(label: string): ZeroTypingAreaChip | null {
+  const normalized = label.toLowerCase();
+  if (normalized.includes("greater") || normalized.includes("neharpar")) {
+    return ZERO_TYPING_AREA_CHIPS[0];
+  }
+  if (normalized.includes("central") || normalized.includes("established")) {
+    return ZERO_TYPING_AREA_CHIPS[1];
+  }
+  if (normalized.includes("surajkund") || normalized.includes("north") || normalized.includes("nit")) {
+    return ZERO_TYPING_AREA_CHIPS[2];
+  }
+  return null;
+}
+
+/**
+ * Builds the zero-typing 3-tap WhatsApp message with pre-filled plan, pickup slot, and Faridabad area.
+ */
+export function buildZeroTypingWhatsAppMessage(
+  params: ZeroTypingBookingPayload
+): string {
+  const trimmedSociety = params.society?.trim();
+  const locationLine = trimmedSociety
+    ? `${trimmedSociety}, ${params.area}`
+    : params.area;
+
+  return [
+    "Hi Signature Laundry, I want to book a pickup in Faridabad:",
+    `• Plan: ${params.selectedOffer.planName} (${params.selectedOffer.priceLabel})`,
+    `• Pickup: ${params.pickupDay}, ${params.timeSlot}`,
+    `• Area: ${locationLine}`,
+  ].join("\n");
+}
+
+/**
+ * Encodes the zero-typing 3-tap WhatsApp deep link.
+ */
+export function buildZeroTypingWhatsAppUrl(
+  params: ZeroTypingBookingPayload
+): string {
+  const message = buildZeroTypingWhatsAppMessage(params);
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 /**
  * Encodes the booking card WhatsApp URL.
  */
