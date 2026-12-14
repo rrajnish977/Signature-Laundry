@@ -1,69 +1,86 @@
-import { useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
-import { FAQ_ITEMS } from '../data/siteContent';
+import { useState } from "react";
+import SchemaInspectorBox from "./SchemaInspectorBox";
 
-export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+interface FaqItem {
+  question: string;
+  answer: string;
+}
 
-  const toggleItem = (id: string) => {
-    setOpenId((prev) => (prev === id ? null : id));
-  };
+const FAQS: FaqItem[] = [
+  {
+    question: "How does the ₹2,999 (60-Cloth Monthly Pass) work?",
+    answer:
+      "You get 60 everyday garments washed and steam-pressed over the month with free doorstep pickup and a 48-hour turnaround across our Faridabad coverage sectors, plus a seasonal blanket or blazer care perk.",
+  },
+  {
+    question: "Can I try Signature Laundry before buying a monthly pass?",
+    answer:
+      "Yes. Start with our 10-Cloth Trial at ₹399 (Wash & Steam Iron with 48-hour doorstep pickup and return) to experience our garment care and punctuality first.",
+  },
+  {
+    question: "Why is the turnaround 48 hours?",
+    answer:
+      "A 48-hour cycle allows proper stain and collar attention, separate hygienic washing, thorough drying, and crisp steam pressing—without rushing your clothes.",
+  },
+  {
+    question: "What counts as one garment versus bulky items?",
+    answer:
+      "Everyday wear such as shirts, t-shirts, trousers, jeans, kurtas, and tops count as 1 garment each. Double bedsheets, quilts, heavy winter blankets, and blazers follow clear multi-count or specialty dry-cleaning rules confirmed at pickup.",
+  },
+  {
+    question: "How do I schedule pickups or pause my plan?",
+    answer:
+      "Everything runs directly on WhatsApp (+91 7982728745). Message us anytime to book a pickup slot, check remaining garment count, or pause while travelling.",
+  },
+];
+
+export default function FaqSection() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faqs" className="bg-[#F3F6FA] py-20 sm:py-28 border-b border-[#D8E2EC]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-4">
-            <p className="inline-flex items-center gap-2.5 text-[13px] font-medium tracking-[0.03em] text-[#0B7C90]">
-              <span aria-hidden="true" className="h-px w-5 bg-[#0B7C90]/60" />
-              <span>Frequently asked questions</span>
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(2.25rem,3.5vw,3rem)] font-medium tracking-[-0.02em] text-[#071422] leading-[1.08]">
-              Clear answers before you book.
-            </h2>
-            <p className="mt-4 text-sm sm:text-[15.5px] leading-[1.7] text-[#3A4D61]">
-              Everything you need to know about garment counts, pickup schedules and monthly plans.
-            </p>
-          </div>
-
-          <div className="lg:col-span-8">
-            <div className="divide-y divide-[#D8E2EC] rounded-xl border border-[#D8E2EC] bg-[#FCFDFF] px-5 sm:px-8">
-              {FAQ_ITEMS.map((faq) => {
-                const isOpen = openId === faq.id;
-                const panelId = `faq-panel-${faq.id}`;
-                return (
-                  <div key={faq.id}>
-                    <h3>
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        onClick={() => toggleItem(faq.id)}
-                        className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm sm:text-base font-semibold text-[#0C1B2A] hover:text-[#0A5EB0] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A5EB0]"
-                      >
-                        <span>{faq.question}</span>
-                        <span
-                          aria-hidden="true"
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[#0A5EB0]"
-                        >
-                          {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                        </span>
-                      </button>
-                    </h3>
-                    {isOpen && (
-                      <div
-                        id={panelId}
-                        className="pb-5 pr-8 text-sm sm:text-[15px] leading-relaxed text-[#3E5063]"
-                      >
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+    <section
+      id="faq"
+      className="bg-white py-14 sm:py-24 lg:py-28 border-t border-slate-200/70 scroll-mt-16 sm:scroll-mt-20"
+    >
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+            Frequently Asked Questions
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
+            Clear answers before your first pickup.
+          </h2>
         </div>
+
+        <div className="mt-8 sm:mt-10 divide-y divide-slate-200 border-y border-slate-200">
+          {FAQS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div key={item.question}>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="flex w-full min-h-[52px] items-center justify-between gap-4 py-4 text-left touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded"
+                >
+                  <span className="text-base font-semibold text-slate-950">
+                    {item.question}
+                  </span>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-base font-semibold text-blue-700 shrink-0 tabular-nums">
+                    {isOpen ? "−" : "+"}
+                  </span>
+                </button>
+                {isOpen && (
+                  <p className="pb-5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+                    {item.answer}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <SchemaInspectorBox />
       </div>
     </section>
   );

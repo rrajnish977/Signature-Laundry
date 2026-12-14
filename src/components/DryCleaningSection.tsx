@@ -1,87 +1,121 @@
-import { useState } from 'react';
-import { DRY_CLEANING_ITEMS, SITE_IMAGES } from '../data/siteContent';
-import { MediaFrame } from './MediaFrame';
+import { MessageCircle } from "lucide-react";
+import MediaFrame from "./MediaFrame";
+import dryCleanRailImg from "../assets/images/crisp_dry_clean_rail_1797182837209.jpg";
+import { buildDirectOfferWhatsAppUrl } from "../utils/whatsappBooking";
 
 interface DryCleaningSectionProps {
-  onOpenQuote: (selectedItems: string[]) => void;
+  onBookSpecialty: (serviceLabel: string) => void;
 }
 
-export function DryCleaningSection({ onOpenQuote }: DryCleaningSectionProps) {
-  const [checkedItems, setCheckedItems] = useState<string[]>([]);
+interface SpecialtyItem {
+  label: string;
+  detail: string;
+}
 
-  const toggleItem = (item: string) => {
-    setCheckedItems((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
-    );
-  };
+const SPECIALTY_SERVICES: SpecialtyItem[] = [
+  {
+    label: "Suits, Blazers & Coats",
+    detail: "Structured solvent dry cleaning and shape-safe steam finishing.",
+  },
+  {
+    label: "Sarees & Occasion Wear",
+    detail: "Gentle care for silk, embroidered, and delicate festive fabrics.",
+  },
+  {
+    label: "Blankets, Quilts & Razais",
+    detail: "Deep hygienic cleaning and full drying for winter bedding.",
+  },
+  {
+    label: "Curtains & Household Linens",
+    detail: "Dust extraction, gentle wash, and crease-free pressing.",
+  },
+];
 
+export default function DryCleaningSection({
+  onBookSpecialty,
+}: DryCleaningSectionProps) {
   return (
-    <section id="dry-cleaning" className="bg-[#FCFDFF] py-20 sm:py-28 border-b border-[#D8E2EC]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Alternating Rhythm: Photograph Left, Editorial Checklist Right */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14 items-stretch">
-          <div className="lg:col-span-6 flex order-2 lg:order-1">
+    <section
+      id="dry-cleaning"
+      className="bg-slate-50 border-y border-slate-200/70 py-14 sm:py-24 lg:py-28 scroll-mt-16 sm:scroll-mt-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1">
             <MediaFrame
-              src={SITE_IMAGES.specialCare}
-              alt="Freshly dry-cleaned, wrinkle-free tailored navy suit jackets, crisp white dress shirts, and a pressed silk saree on wooden hangers"
-              fallbackTitle="Dry cleaning & special-care garments"
-              className="w-full rounded-xl border border-[#D8E2EC] aspect-[4/3] lg:aspect-auto lg:h-full"
-              imgClassName="h-full w-full object-cover"
+              src={dryCleanRailImg}
+              alt="Freshly dry-cleaned tailored navy blazers, crisp dress shirts, and silk sarees on wooden hangers"
+              aspectClass="aspect-[4/3]"
             />
           </div>
 
-          <div className="lg:col-span-6 flex flex-col justify-between order-1 lg:order-2">
-            <div>
-              <p className="inline-flex items-center gap-2.5 text-[13px] font-medium tracking-[0.03em] text-[#0B7C90]">
-                <span aria-hidden="true" className="h-px w-5 bg-[#0B7C90]/60" />
-                <span>Dry cleaning and special-care garments</span>
+          <div className="lg:col-span-6 order-1 lg:order-2 space-y-6">
+            <div className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                Dry Cleaning &amp; Specialty Care
               </p>
-              <h2 className="mt-3 font-display text-[clamp(2.3rem,3.8vw,3.2rem)] font-medium tracking-[-0.02em] text-[#071422] leading-[1.06]">
-                For the clothes that need a different kind of care.
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
+                For garments that need dedicated dry cleaning.
               </h2>
-              <p className="mt-4 text-[15.5px] leading-[1.7] text-[#3A4D61]">
-                Some garments need more than a regular wash and steam iron. Select what you have or ask us directly for a separate quote for:
+              <p className="text-base text-slate-600 leading-relaxed">
+                Send blazers, silk sarees, heavy blankets, or household curtains
+                alongside your regular pickup. Rates are confirmed transparently
+                on WhatsApp before processing.
               </p>
-
-              <fieldset className="mt-6">
-                <legend className="sr-only">
-                  Select special-care garment categories for a dry-cleaning quote
-                </legend>
-                <div className="divide-y divide-[#DCE5EE] border-t border-b border-[#DCE5EE]">
-                  {DRY_CLEANING_ITEMS.map((item) => {
-                    const checked = checkedItems.includes(item);
-                    return (
-                      <label
-                        key={item}
-                        className="flex items-center gap-3.5 py-3.5 text-sm sm:text-[15px] text-[#0C1B2A] cursor-pointer hover:bg-[#F4F7FA] px-2 -mx-2 rounded transition-colors"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleItem(item)}
-                          className="h-4 w-4 rounded border-[#C6D5E3] accent-[#0A5EB0] cursor-pointer"
-                        />
-                        <span>{item}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onOpenQuote(checkedItems)}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-md bg-[#0A5EB0] px-6 py-3 text-sm font-medium text-white whitespace-nowrap hover:bg-[#084B8E] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A5EB0]"
-              >
-                Ask for a Dry-Cleaning Quote
-              </button>
-              <p className="text-xs text-[#64748B]">
-                {checkedItems.length > 0
-                  ? `${checkedItems.length} ${checkedItems.length === 1 ? 'category' : 'categories'} selected for your quote`
-                  : 'Rates confirmed on WhatsApp before pickup'}
-              </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {SPECIALTY_SERVICES.map((service) => {
+                const quoteUrl = buildDirectOfferWhatsAppUrl(
+                  {
+                    planName: `Dry Clean — ${service.label}`,
+                    priceLabel: "Per-Piece Quote",
+                  },
+                  "Please confirm per-piece dry cleaning rate and pickup slot."
+                );
+
+                return (
+                  <div
+                    key={service.label}
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 transition hover:border-slate-300"
+                  >
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-950">
+                        {service.label}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                        {service.detail}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-2">
+                      <a
+                        href={quoteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`WhatsApp quote for ${service.label}`}
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 whitespace-nowrap transition hover:bg-blue-100 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      >
+                        <MessageCircle
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>WhatsApp</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onBookSpecialty(`Dry Clean — ${service.label}`)
+                        }
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 whitespace-nowrap transition hover:bg-slate-50 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
+                      >
+                        Add to Form
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

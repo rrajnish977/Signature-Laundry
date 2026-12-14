@@ -110,3 +110,31 @@ test('isSchemaAuditQuery and external validator URL builders work accurately', (
     'https://validator.schema.org/#url=https%3A%2F%2Fsignaturelaundry.in%2F'
   );
 });
+
+test('index.html embedded JSON-LD script passes all 8 crawler checks with synced offers and FAQs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('index.html', 'utf8');
+  const scriptMatch = html.match(
+    /<script\s+type="application\/ld\+json"\s+data-seo-schema="primary">([\s\S]*?)<\/script>/
+  );
+  assert.ok(scriptMatch, 'Expected primary JSON-LD script in index.html');
+
+  const canonicalMatch = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/);
+  const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]+)"/s);
+  const ogImgMatch = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/s);
+
+  const report = validateJsonLdString(scriptMatch[1], {
+    expectedCanonicalUrl: canonicalMatch?.[1] ?? 'https://signaturelaundry.in/',
+    metaDescription: descMatch?.[1] ?? '',
+    ogImageUrl: ogImgMatch?.[1] ?? '',
+  });
+
+  assert.equal(report.status, 'valid');
+  assert.equal(report.errorCount, 0);
+  assert.equal(report.warningCount, 0);
+  assert.equal(report.passedCount, 8);
+  assert.equal(report.totalChecks, 8);
+  assert.match(report.formattedJson, /1649/);
+  assert.match(report.formattedJson, /2999/);
+  assert.match(report.formattedJson, /399/);
+});
