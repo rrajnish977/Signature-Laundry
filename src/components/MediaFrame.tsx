@@ -41,6 +41,7 @@ export default function MediaFrame({
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         decoding={priority ? "sync" : "async"}
+        fetchPriority={priority ? "high" : undefined}
         referrerPolicy="no-referrer"
         onError={() => setHasError(true)}
         className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
