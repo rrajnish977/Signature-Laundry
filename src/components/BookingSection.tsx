@@ -30,7 +30,12 @@ export default function BookingSection({
               required—and send straight to WhatsApp for confirmation.
             </p>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2 text-sm">
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2 text-sm"
+            >
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
                 Selected Option
               </p>

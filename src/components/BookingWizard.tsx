@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
   type Dispatch,
   type SetStateAction,
@@ -50,6 +51,12 @@ const SLOT_CHIPS = [
   "Evening (5:30–8:30 PM)",
 ] as const;
 
+const COPY_SUCCESS_MESSAGE = "WhatsApp booking message copied to clipboard.";
+const COPY_ERROR_MESSAGE =
+  "Unable to copy automatically. Please copy the WhatsApp message preview manually.";
+
+type CopyStatus = "idle" | "copied" | "error";
+
 export default function BookingWizard({
   selectedOffer,
   onChangeOffer,
@@ -58,7 +65,21 @@ export default function BookingWizard({
   const [timeSlot, setTimeSlot] = useState<string>(SLOT_CHIPS[0]);
   const [area, setArea] = useState<string>(ZERO_TYPING_AREA_CHIPS[0]);
   const [society, setSociety] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const [copyAnnouncement, setCopyAnnouncement] = useState("");
+  const copyTimeoutRef = useRef<number | null>(null);
+  const announceTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+      if (announceTimeoutRef.current !== null) {
+        window.clearTimeout(announceTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const matchedArea = resolveAreaChipFromLabel(selectedOffer.planName);
@@ -84,12 +105,46 @@ export default function BookingWizard({
   });
 
   const handleCopyMessage = async () => {
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = null;
+    }
+    if (announceTimeoutRef.current !== null) {
+      window.clearTimeout(announceTimeoutRef.current);
+      announceTimeoutRef.current = null;
+    }
+
+    const hadAnnouncement = copyAnnouncement !== "";
+    if (hadAnnouncement) {
+      setCopyAnnouncement("");
+    }
+
+    const setAnnouncementText = (message: string) => {
+      if (hadAnnouncement) {
+        announceTimeoutRef.current = window.setTimeout(() => {
+          setCopyAnnouncement(message);
+          announceTimeoutRef.current = null;
+        }, 0);
+      } else {
+        setCopyAnnouncement(message);
+      }
+    };
+
     try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
       await navigator.clipboard.writeText(messagePreview);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopyStatus("copied");
+      setAnnouncementText(COPY_SUCCESS_MESSAGE);
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopyStatus("idle");
+        setCopyAnnouncement("");
+        copyTimeoutRef.current = null;
+      }, 2000);
     } catch {
-      setCopied(false);
+      setCopyStatus("error");
+      setAnnouncementText(COPY_ERROR_MESSAGE);
     }
   };
 
@@ -244,7 +299,7 @@ export default function BookingWizard({
             onClick={handleCopyMessage}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
-            {copied ? (
+            {copyStatus === "copied" ? (
               <>
                 <Check className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
                 <span className="text-blue-700">Copied</span>
@@ -256,6 +311,17 @@ export default function BookingWizard({
               </>
             )}
           </button>
+          <span
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="sr-only"
+          >
+            {copyStatus === "copied" ? copyAnnouncement : ""}
+          </span>
+          <span role="alert" className="sr-only">
+            {copyStatus === "error" ? copyAnnouncement : ""}
+          </span>
         </div>
         <pre
           data-testid="booking-whatsapp-preview"
