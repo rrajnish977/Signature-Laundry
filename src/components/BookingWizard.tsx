@@ -4,7 +4,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, RotateCcw } from "lucide-react";
 import type { BookingSelection } from "../App";
 import {
   WHATSAPP_DISPLAY_PHONE,
@@ -13,6 +13,12 @@ import {
   buildZeroTypingWhatsAppUrl,
   resolveAreaChipFromLabel,
 } from "../utils/whatsappBooking";
+import {
+  clearRecentBookings,
+  loadRecentBookings,
+  saveRecentBooking,
+  type SavedPickupEntry,
+} from "../utils/recentBookings";
 
 interface BookingWizardProps {
   selectedOffer: BookingSelection;
@@ -37,8 +43,8 @@ const OFFER_OPTIONS: BookingSelection[] = [
   },
   {
     planName: "Dry Clean / Specialty",
-    priceLabel: "Per-Piece",
-    garmentCount: "Custom care",
+    priceLabel: "From ₹120",
+    garmentCount: "Custom per-piece care",
   },
 ];
 
@@ -59,13 +65,28 @@ export default function BookingWizard({
   const [area, setArea] = useState<string>(ZERO_TYPING_AREA_CHIPS[0]);
   const [society, setSociety] = useState("");
   const [copied, setCopied] = useState(false);
+  const [recentBookings, setRecentBookings] = useState<SavedPickupEntry[]>(() =>
+    loadRecentBookings()
+  );
 
   useEffect(() => {
-    const matchedArea = resolveAreaChipFromLabel(selectedOffer.planName);
-    if (matchedArea) {
-      setArea(matchedArea);
+    if (selectedOffer.areaHint) {
+      setArea(selectedOffer.areaHint);
+    } else {
+      const matchedArea = resolveAreaChipFromLabel(selectedOffer.planName);
+      if (matchedArea) {
+        setArea(matchedArea);
+      }
     }
-  }, [selectedOffer.planName]);
+
+    if (typeof selectedOffer.societyHint === "string") {
+      setSociety(selectedOffer.societyHint);
+    }
+  }, [
+    selectedOffer.planName,
+    selectedOffer.areaHint,
+    selectedOffer.societyHint,
+  ]);
 
   const messagePreview = buildZeroTypingWhatsAppMessage({
     selectedOffer,
@@ -83,7 +104,23 @@ export default function BookingWizard({
     society,
   });
 
+  const persistCurrentBooking = () => {
+    const updated = saveRecentBooking({
+      selectedOffer: {
+        planName: selectedOffer.planName,
+        priceLabel: selectedOffer.priceLabel,
+        garmentCount: selectedOffer.garmentCount,
+      },
+      pickupDay,
+      timeSlot,
+      area,
+      society,
+    });
+    setRecentBookings(updated);
+  };
+
   const handleCopyMessage = async () => {
+    persistCurrentBooking();
     try {
       await navigator.clipboard.writeText(messagePreview);
       setCopied(true);
@@ -93,11 +130,100 @@ export default function BookingWizard({
     }
   };
 
+  const handleRestoreRecent = (entry: SavedPickupEntry) => {
+    onChangeOffer({
+      planName: entry.selectedOffer.planName,
+      priceLabel: entry.selectedOffer.priceLabel,
+      garmentCount: entry.selectedOffer.garmentCount,
+      areaHint: entry.area,
+      societyHint: entry.society,
+    });
+    setPickupDay(entry.pickupDay);
+    setTimeSlot(entry.timeSlot);
+    setArea(entry.area);
+    setSociety(entry.society);
+  };
+
+  const handleClearRecent = () => {
+    clearRecentBookings();
+    setRecentBookings([]);
+  };
+
   return (
     <div
       data-testid="booking-wizard-card"
       className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-6"
     >
+      {recentBookings.length > 0 && (
+        <div
+          data-testid="recent-pickups-shelf"
+          className="pb-5 border-b border-slate-200 space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
+              Recent Pickups · 1-Tap Re-Book
+            </p>
+            <button
+              type="button"
+              onClick={handleClearRecent}
+              className="inline-flex min-h-[36px] items-center px-2 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+            >
+              Clear
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {recentBookings.map((entry) => {
+              const directRepeatUrl = buildZeroTypingWhatsAppUrl({
+                selectedOffer: entry.selectedOffer,
+                pickupDay: entry.pickupDay,
+                timeSlot: entry.timeSlot,
+                area: entry.area,
+                society: entry.society,
+              });
+              const locationDisplay = entry.society
+                ? `${entry.society} (${entry.area})`
+                : entry.area;
+
+              return (
+                <div
+                  key={entry.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-950 truncate">
+                      {entry.selectedOffer.planName} · {entry.selectedOffer.priceLabel}
+                    </p>
+                    <p className="text-xs text-slate-600 truncate">
+                      {entry.pickupDay}, {entry.timeSlot} · {locationDisplay}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleRestoreRecent(entry)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 whitespace-nowrap hover:bg-slate-50 active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Use</span>
+                    </button>
+                    <a
+                      href={directRepeatUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-blue-800 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      Book Again →
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 mb-2.5">
           1. Tap Offer or Pass
@@ -108,13 +234,22 @@ export default function BookingWizard({
           className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
         >
           {OFFER_OPTIONS.map((option) => {
-            const active = selectedOffer.planName === option.planName;
+            const active =
+              selectedOffer.planName === option.planName ||
+              (option.planName === "Dry Clean / Specialty" &&
+                selectedOffer.planName.startsWith("Dry Clean"));
             return (
               <button
                 key={option.planName}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onChangeOffer(option)}
+                onClick={() =>
+                  onChangeOffer({
+                    ...option,
+                    areaHint: selectedOffer.areaHint,
+                    societyHint: selectedOffer.societyHint,
+                  })
+                }
                 className={`min-h-[60px] text-left rounded-xl border p-3.5 transition active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
                   active
                     ? "border-blue-700 bg-blue-50/60 ring-1 ring-blue-700"
@@ -157,7 +292,7 @@ export default function BookingWizard({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setPickupDay(day)}
-                className={`min-h-[46px] rounded-xl border py-2.5 px-4 text-sm font-semibold transition active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`min-h-[46px] rounded-xl border py-2.5 px-4 text-sm font-semibold whitespace-nowrap transition active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   active
                     ? "border-blue-700 bg-blue-700 text-white"
                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
@@ -182,7 +317,7 @@ export default function BookingWizard({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setTimeSlot(slot)}
-                className={`min-h-[46px] rounded-xl border py-2.5 px-3 text-xs font-semibold transition tabular-nums active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`min-h-[46px] rounded-xl border py-2.5 px-3 text-xs font-semibold whitespace-nowrap transition tabular-nums active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   active
                     ? "border-blue-700 bg-blue-50/70 text-blue-900 ring-1 ring-blue-700"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -270,14 +405,15 @@ export default function BookingWizard({
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={persistCurrentBooking}
           data-testid="booking-zero-typing-cta"
-          className="inline-flex w-full min-h-[52px] items-center justify-center rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="inline-flex w-full min-h-[52px] items-center justify-center rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shadow-sm transition hover:bg-blue-800 active:scale-[0.98] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
         >
           Book on WhatsApp · Zero Typing →
         </a>
         <p className="text-center text-xs text-slate-500">
-          Opens WhatsApp with your selections pre-filled · Free doorstep pickup
-          in Faridabad
+          Opens WhatsApp with your selections pre-filled &amp; saves for 1-tap
+          repeat pickup
         </p>
       </div>
     </div>

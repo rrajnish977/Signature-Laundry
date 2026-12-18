@@ -16,6 +16,8 @@ export type BookingSelection = {
   planName: string;
   priceLabel: string;
   garmentCount?: string;
+  areaHint?: string;
+  societyHint?: string;
 };
 
 export function App() {
@@ -76,25 +78,11 @@ export function App() {
 
         <MonthlyPlansSection onSelectPlan={handleSelectOffer} />
 
-        <DryCleaningSection
-          onBookSpecialty={(serviceLabel) =>
-            handleSelectOffer({
-              planName: serviceLabel,
-              priceLabel: "Per-Piece",
-            })
-          }
-        />
+        <DryCleaningSection onBookSpecialty={handleSelectOffer} />
 
         <HowItWorksSection />
 
-        <ServiceAreasSection
-          onBookArea={(areaLabel) =>
-            handleSelectOffer({
-              planName: `Pickup — ${areaLabel}`,
-              priceLabel: "₹399 Trial / ₹2,999 Pass",
-            })
-          }
-        />
+        <ServiceAreasSection onBookArea={handleSelectOffer} />
 
         <BookingSection
           selectedOffer={selectedOffer}
@@ -106,13 +94,8 @@ export function App() {
 
       <FooterAndModals />
       <MobileStickyBookingBar
-        onBookTrial={() =>
-          handleSelectOffer({
-            planName: "10-Cloth Trial",
-            priceLabel: "₹399",
-            garmentCount: "10 garments",
-          })
-        }
+        selectedOffer={selectedOffer}
+        onBookSelected={() => handleSelectOffer(selectedOffer)}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import type { BookingSelection } from "../App";
+import PlanSavingsCalculator from "./PlanSavingsCalculator";
 
 interface MonthlyPlansSectionProps {
   onSelectPlan: (selection: BookingSelection) => void;
@@ -24,7 +25,7 @@ const PLANS: PlanItem[] = [
     audience: "First-time test load in Faridabad",
     price: "₹399",
     cadence: "one-time trial",
-    perItemNote: "10 garments · Wash & Steam Iron",
+    perItemNote: "10 garments · ₹39.90 / cloth · Wash & Steam Iron",
     ctaLabel: "Start ₹399 Trial",
     garmentCount: "10 garments",
     features: [
@@ -40,10 +41,10 @@ const PLANS: PlanItem[] = [
     audience: "Regular households & busy professionals",
     price: "₹2,999",
     cadence: "/ month",
-    perItemNote: "60 garments · ~₹49.98 / cloth",
+    perItemNote: "60 garments · ₹49.98 / cloth · Wash & Steam Iron",
     featured: true,
     ctaLabel: "Choose 60-Cloth Pass",
-    garmentCount: "60 garments",
+    garmentCount: "60 garments / mo",
     features: [
       "60 garments/month with Wash & Steam Iron",
       "48-hour turnaround on scheduled pickups",
@@ -57,9 +58,9 @@ const PLANS: PlanItem[] = [
     audience: "Singles, couples & lighter monthly loads",
     price: "₹1,649",
     cadence: "/ month",
-    perItemNote: "30 garments · Wash & Steam Iron",
+    perItemNote: "30 garments · ₹54.97 / cloth · Wash & Steam Iron",
     ctaLabel: "Choose 30-Cloth Pass",
-    garmentCount: "30 garments",
+    garmentCount: "30 garments / mo",
     features: [
       "30 garments/month with Wash & Steam Iron",
       "48-hour doorstep turnaround",
@@ -110,7 +111,7 @@ export default function MonthlyPlansSection({
                   </h3>
                   {plan.featured && (
                     <span className="text-xs font-semibold text-blue-700 whitespace-nowrap shrink-0">
-                      Flagship Pass
+                      Most Popular
                     </span>
                   )}
                 </div>
@@ -154,7 +155,7 @@ export default function MonthlyPlansSection({
                     garmentCount: plan.garmentCount,
                   })
                 }
-                className={`mt-8 w-full min-h-[48px] rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
+                className={`mt-8 w-full min-h-[48px] rounded-xl px-4 py-3 text-sm font-semibold whitespace-nowrap transition active:scale-[0.98] touch-manipulation cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
                   plan.featured
                     ? "bg-blue-700 text-white hover:bg-blue-800"
                     : "border border-slate-300 bg-white text-slate-900 hover:bg-slate-50"
@@ -165,6 +166,8 @@ export default function MonthlyPlansSection({
             </div>
           ))}
         </div>
+
+        <PlanSavingsCalculator onSelectPlan={onSelectPlan} />
       </div>
     </section>
   );
